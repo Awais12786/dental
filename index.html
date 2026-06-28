@@ -1,0 +1,1594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RedThread — Operational Intelligence Platform</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+    <style>
+        /* ===== RESET & BASE ===== */
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+        body {
+            font-family: 'Inter', sans-serif;
+            color: #1A1B1E;
+            background: #F7F5F0;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+        img { max-width: 100%; height: auto; display: block; }
+        a { text-decoration: none; color: inherit; }
+        button { cursor: pointer; border: none; outline: none; font-family: 'Inter', sans-serif; }
+        h1, h2, h3, h4, h5, h6 { font-family: 'Outfit', sans-serif; font-weight: 700; line-height: 1.15; }
+        .container { max-width: 1240px; margin: 0 auto; padding: 0 24px; }
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; vertical-align: middle; }
+
+        /* ===== UTILITY ===== */
+        .gold { color: #B4232A; }
+        .tagline {
+            display: inline-flex; align-items: center; gap: 12px;
+            font-family: 'Inter', sans-serif; font-weight: 600; font-size: 13px;
+            letter-spacing: 2.5px; text-transform: uppercase; color: #B4232A;
+            margin-bottom: 16px;
+        }
+        .tagline::after {
+            content: ''; display: inline-block; width: 40px; height: 2px; background: #B4232A;
+        }
+        .btn-gold {
+            display: inline-flex; align-items: center; gap: 8px;
+            background: #B4232A; color: #fff; border-radius: 50px;
+            padding: 14px 32px; font-weight: 600; font-size: 15px;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            border: 2px solid #B4232A;
+        }
+        .btn-gold:hover { transform: translateY(-3px); box-shadow: 0 12px 28px rgba(180,35,42,0.35); }
+        .btn-outline {
+            display: inline-flex; align-items: center; gap: 8px;
+            background: transparent; color: #1A1B1E; border-radius: 50px;
+            padding: 14px 32px; font-weight: 600; font-size: 15px;
+            border: 2px solid #1A1B1E;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .btn-outline:hover { background: #1A1B1E; color: #fff; transform: translateY(-3px); box-shadow: 0 12px 28px rgba(26,27,30,0.2); }
+        .btn-navy {
+            display: inline-flex; align-items: center; gap: 8px;
+            background: #1A1B1E; color: #fff; border-radius: 50px;
+            padding: 14px 32px; font-weight: 600; font-size: 15px;
+            border: 2px solid #1A1B1E;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .btn-navy:hover { transform: translateY(-3px); box-shadow: 0 12px 28px rgba(26,27,30,0.25); }
+
+        /* Scroll Reveal */
+        .reveal {
+            opacity: 0; transform: translateY(40px);
+            transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .reveal.visible { opacity: 1; transform: translateY(0); }
+
+        /* ===== 1. HEADER & NAVIGATION ===== */
+        .site-header {
+            position: sticky; top: 0; z-index: 1000;
+            background: rgba(247,245,240,0.92); backdrop-filter: blur(12px);
+            box-shadow: 0 1px 8px rgba(26,27,30,0.06);
+            transition: box-shadow 0.3s;
+        }
+        .header-inner {
+            display: flex; align-items: center; justify-content: space-between;
+            height: 72px;
+        }
+        .logo {
+            font-family: 'Outfit', sans-serif; font-weight: 800;
+            font-size: 24px; text-transform: uppercase; letter-spacing: 1.5px;
+            color: #B4232A;
+        }
+        .logo span { color: #1A1B1E; }
+        .nav-links { display: flex; align-items: center; gap: 32px; list-style: none; }
+        .nav-links a {
+            font-size: 14px; font-weight: 500; color: #5a5f6a;
+            transition: color 0.3s;
+        }
+        .nav-links a:hover { color: #1A1B1E; }
+        .header-cta { margin-left: 24px; }
+        .header-cta .btn-gold { padding: 10px 24px; font-size: 14px; }
+        .hamburger {
+            display: none; flex-direction: column; gap: 5px;
+            background: none; padding: 8px; cursor: pointer;
+        }
+        .hamburger span {
+            display: block; width: 24px; height: 2px; background: #1A1B1E;
+            transition: all 0.3s;
+        }
+        .mobile-menu {
+            display: none; position: fixed; inset: 0; top: 72px;
+            background: rgba(247,245,240,0.98); backdrop-filter: blur(16px);
+            z-index: 999; flex-direction: column; align-items: center;
+            justify-content: center; gap: 32px;
+        }
+        .mobile-menu.open { display: flex; }
+        .mobile-menu a {
+            font-size: 20px; font-weight: 600; color: #1A1B1E;
+        }
+
+        @media (max-width: 768px) {
+            .nav-links, .header-cta { display: none; }
+            .hamburger { display: flex; }
+        }
+
+        /* ===== 2. HERO SECTION ===== */
+        .hero {
+            background: #F7F5F0; position: relative; overflow: hidden;
+            padding: 80px 0 100px;
+        }
+        .hero::before {
+            content: ''; position: absolute; top: -120px; left: -120px;
+            width: 500px; height: 500px;
+            background: radial-gradient(circle, rgba(180,35,42,0.12) 0%, transparent 70%);
+            pointer-events: none;
+        }
+        .hero::after {
+            content: ''; position: absolute; bottom: -150px; right: -150px;
+            width: 600px; height: 600px;
+            background: radial-gradient(circle, rgba(26,27,30,0.08) 0%, transparent 70%);
+            pointer-events: none;
+        }
+        .hero-inner {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 60px;
+            align-items: center; position: relative; z-index: 2;
+        }
+        .hero-text h1 {
+            font-size: clamp(2.2rem, 4.5vw, 3.6rem); font-weight: 800;
+            line-height: 1.12; margin-bottom: 20px;
+        }
+        .hero-text p {
+            font-size: 18px; color: #5a5f6a; max-width: 500px;
+            margin-bottom: 36px; line-height: 1.7;
+        }
+        .hero-btns { display: flex; gap: 16px; flex-wrap: wrap; }
+        .hero-image-wrap {
+            position: relative; display: flex; justify-content: center;
+        }
+        .hero-geo {
+            position: absolute; top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 90%; height: 92%;
+            background: linear-gradient(135deg, #1A1B1E 0%, #2d2e31 100%);
+            clip-path: polygon(25% 0%, 100% 0%, 100% 100%, 0% 100%, 0% 25%);
+            border-radius: 24px; z-index: 0;
+        }
+        .hero-portrait {
+            position: relative; z-index: 1; width: 88%; border-radius: 20px;
+            object-fit: cover;
+        }
+        .hero-float-card {
+            position: absolute; bottom: -10px; left: 50%; transform: translateX(-50%); z-index: 3;
+            background: #fff; border-radius: 16px; padding: 16px 24px;
+            display: flex; align-items: center; gap: 12px;
+            box-shadow: 0 16px 48px rgba(26,27,30,0.12);
+            white-space: nowrap;
+        }
+        .hero-float-card .material-symbols-outlined {
+            font-size: 28px; color: #B4232A;
+        }
+        .hero-float-card span:last-child {
+            font-weight: 600; font-size: 14px; color: #1A1B1E;
+        }
+        .hero-dots {
+            position: absolute; top: 12%; right: -20px; z-index: 0;
+            display: grid; grid-template-columns: repeat(5, 8px); gap: 10px;
+        }
+        .hero-dots i {
+            width: 6px; height: 6px; border-radius: 50%;
+            background: rgba(180,35,42,0.35);
+        }
+
+        @media (max-width: 900px) {
+            .hero-inner { grid-template-columns: 1fr; text-align: center; }
+            .hero-text p { margin-inline: auto; }
+            .hero-btns { justify-content: center; }
+            .hero-image-wrap { max-width: 420px; margin: 40px auto 0; }
+        }
+
+        /* ===== 3. THE MARCY PROBLEM ===== */
+        .marcy {
+            background: #F7F5F0; padding: 100px 0;
+        }
+        .marcy-inner {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 60px;
+            align-items: center;
+        }
+        .marcy-text h2 {
+            font-size: clamp(1.8rem, 3.2vw, 2.8rem); font-weight: 700;
+            margin-bottom: 20px;
+        }
+        .marcy-text p {
+            font-size: 16px; color: #5a5f6a; line-height: 1.8;
+            margin-bottom: 28px;
+        }
+        .marcy-img-wrap {
+            position: relative; border-radius: 20px; overflow: hidden;
+        }
+        .marcy-img-wrap img { border-radius: 20px; width: 100%; }
+        .marcy-img-wrap::before {
+            content: ''; position: absolute; top: -12px; left: -12px;
+            width: 100%; height: 100%; border: 2px solid #B4232A;
+            border-radius: 24px; z-index: 0;
+        }
+        .marcy-img-wrap::after {
+            content: ''; position: absolute; bottom: -16px; right: -16px;
+            width: 80px; height: 80px;
+            background: radial-gradient(circle, rgba(180,35,42,0.18), transparent);
+            z-index: 0;
+        }
+        .btn-learn {
+            display: inline-flex; align-items: center; gap: 10px;
+            font-weight: 600; color: #1A1B1E; font-size: 15px;
+            transition: all 0.3s;
+        }
+        .btn-learn .material-symbols-outlined {
+            font-size: 20px; background: #B4232A; color: #1A1B1E;
+            border-radius: 50%; padding: 4px;
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .btn-learn:hover .material-symbols-outlined { transform: translateX(4px); }
+
+        @media (max-width: 900px) {
+            .marcy-inner { grid-template-columns: 1fr; }
+            .marcy-img-wrap { max-width: 500px; margin: 0 auto; }
+        }
+
+        /* ===== 4. HIDDEN COST ===== */
+        .hidden-cost { background: #F7F5F0; padding: 100px 0; }
+        .section-header { text-align: center; max-width: 700px; margin: 0 auto 56px; }
+        .section-header h2 {
+            font-size: clamp(1.8rem, 3.2vw, 2.8rem); font-weight: 700;
+            margin-bottom: 12px;
+        }
+        .section-header p { font-size: 16px; color: #5a5f6a; line-height: 1.7; }
+        .cost-grid {
+            display: grid; grid-template-columns: repeat(4, 1fr);
+            gap: 24px; margin-bottom: 48px;
+        }
+        .cost-card {
+            background: #fff; border-radius: 16px; padding: 32px 24px;
+            text-align: center; position: relative; overflow: hidden;
+            box-shadow: 0 4px 24px rgba(26,27,30,0.06);
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .cost-card::after {
+            content: ''; position: absolute; bottom: 0; left: 0; right: 0;
+            height: 4px; background: #B4232A;
+            transform: scaleX(0); transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .cost-card:hover { transform: translateY(-6px); box-shadow: 0 16px 48px rgba(26,27,30,0.1); }
+        .cost-card:hover::after { transform: scaleX(1); }
+        .cost-icon {
+            width: 56px; height: 56px; border-radius: 14px;
+            background: linear-gradient(135deg, rgba(180,35,42,0.15), rgba(180,35,42,0.05));
+            display: inline-flex; align-items: center; justify-content: center;
+            margin-bottom: 20px;
+        }
+        .cost-icon .material-symbols-outlined { font-size: 28px; color: #B4232A; }
+        .cost-card h4 { font-size: 18px; margin-bottom: 10px; font-weight: 700; }
+        .cost-card p { font-size: 14px; color: #5a5f6a; line-height: 1.6; }
+        .connector-text {
+            text-align: center; font-family: 'Outfit', sans-serif;
+            font-size: clamp(1.3rem, 2.5vw, 2rem); font-weight: 700;
+            color: #1A1B1E; position: relative; padding: 20px 0;
+        }
+        .connector-text::before, .connector-text::after {
+            content: ''; position: absolute; top: 50%; width: 80px; height: 2px;
+            background: linear-gradient(90deg, transparent, #B4232A);
+        }
+        .connector-text::before { right: calc(50% + 200px); }
+        .connector-text::after { left: calc(50% + 200px); background: linear-gradient(90deg, #B4232A, transparent); }
+
+        @media (max-width: 900px) { .cost-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 550px) { .cost-grid { grid-template-columns: 1fr; } }
+
+        /* ===== 5. KNOWLEDGE NETWORK (TIMELINE) ===== */
+        .knowledge-network { background: #fff; padding: 100px 0; }
+        .timeline { position: relative; max-width: 960px; margin: 0 auto; }
+        .timeline::before {
+            content: ''; position: absolute; left: 50%;
+            transform: translateX(-50%);
+            top: 0; bottom: 0; width: 0;
+            border-left: 2px dashed rgba(26,27,30,0.15);
+            z-index: 1;
+        }
+        .timeline-step {
+            display: grid; grid-template-columns: 1fr 56px 1fr;
+            gap: 0; align-items: flex-start;
+            position: relative; margin-bottom: 64px;
+        }
+        .timeline-step:last-child { margin-bottom: 0; }
+        /* Odd steps: card LEFT, spacer RIGHT */
+        .timeline-step:nth-child(odd) .timeline-content { grid-column: 1; grid-row: 1; text-align: right; }
+        .timeline-step:nth-child(odd) .timeline-number-wrap { grid-column: 2; grid-row: 1; }
+        .timeline-step:nth-child(odd) .timeline-spacer { grid-column: 3; grid-row: 1; }
+        .timeline-step:nth-child(odd) .timeline-icon-wrap { margin-left: auto; }
+        /* Even steps: spacer LEFT, card RIGHT */
+        .timeline-step:nth-child(even) .timeline-spacer { grid-column: 1; grid-row: 1; }
+        .timeline-step:nth-child(even) .timeline-number-wrap { grid-column: 2; grid-row: 1; }
+        .timeline-step:nth-child(even) .timeline-content { grid-column: 3; grid-row: 1; text-align: left; }
+        .timeline-content {
+            background: #fff; border-radius: 16px;
+            padding: 32px; box-shadow: 0 4px 24px rgba(26,27,30,0.06);
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative; overflow: hidden;
+        }
+        .timeline-content::after {
+            content: ''; position: absolute; bottom: 0; left: 0; right: 0;
+            height: 4px; background: #B4232A;
+            transform: scaleX(0); transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .timeline-content:hover { transform: translateY(-4px); box-shadow: 0 16px 48px rgba(26,27,30,0.1); }
+        .timeline-content:hover::after { transform: scaleX(1); }
+        .timeline-content h4 { font-size: 20px; margin-bottom: 8px; font-weight: 700; }
+        .timeline-content p { font-size: 15px; color: #5a5f6a; line-height: 1.7; }
+        .timeline-number-wrap {
+            display: flex; justify-content: center; padding-top: 28px;
+            position: relative; z-index: 2;
+        }
+        .timeline-number {
+            width: 52px; height: 52px; border-radius: 50%;
+            background: linear-gradient(135deg, #1A1B1E, #2d2e31);
+            color: #B4232A;
+            display: flex; align-items: center; justify-content: center;
+            font-family: 'Outfit', sans-serif; font-weight: 800; font-size: 18px;
+            box-shadow: 0 6px 20px rgba(26,27,30,0.25), 0 0 0 6px rgba(26,27,30,0.06);
+            position: relative; z-index: 2;
+        }
+        .timeline-icon-wrap {
+            width: 48px; height: 48px; border-radius: 14px;
+            background: linear-gradient(135deg, rgba(180,35,42,0.15), rgba(180,35,42,0.05));
+            display: flex; align-items: center; justify-content: center;
+            margin-bottom: 14px;
+        }
+        .timeline-icon-wrap .material-symbols-outlined { font-size: 26px; color: #B4232A; }
+        .timeline-spacer { min-height: 1px; }
+
+        @media (max-width: 768px) {
+            .timeline::before { left: 24px; }
+            .timeline-step {
+                display: flex; flex-direction: column; padding-left: 64px;
+                grid-template-columns: none;
+            }
+            .timeline-step:nth-child(odd) .timeline-content,
+            .timeline-step:nth-child(even) .timeline-content { text-align: left; }
+            .timeline-step:nth-child(odd) .timeline-icon-wrap { margin-left: 0; }
+            .timeline-number-wrap {
+                position: absolute; left: 0; top: 0; padding-top: 0;
+            }
+            .timeline-spacer { display: none; }
+        }
+
+        /* ===== 6. WHY NOW ===== */
+        .why-now { background: #F7F5F0; padding: 100px 0; }
+        .why-now-inner {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 60px;
+            align-items: center;
+        }
+        .why-cards-stack { display: flex; flex-direction: column; gap: 20px; }
+        .why-card {
+            background: #fff; border-radius: 16px; padding: 28px;
+            display: flex; gap: 20px; align-items: flex-start;
+            box-shadow: 0 4px 24px rgba(26,27,30,0.06);
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative; overflow: hidden;
+        }
+        .why-card::after {
+            content: ''; position: absolute; bottom: 0; left: 0; right: 0;
+            height: 4px; background: #B4232A;
+            transform: scaleX(0); transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .why-card:hover { transform: translateY(-4px); box-shadow: 0 16px 48px rgba(26,27,30,0.1); }
+        .why-card:hover::after { transform: scaleX(1); }
+        .why-card-num {
+            font-family: 'Outfit', sans-serif; font-weight: 800;
+            font-size: 32px; color: rgba(180,35,42,0.25); line-height: 1;
+            min-width: 40px;
+        }
+        .why-card h4 { font-size: 17px; margin-bottom: 6px; font-weight: 700; }
+        .why-card p { font-size: 14px; color: #5a5f6a; line-height: 1.6; }
+        .trust-pill {
+            display: inline-flex; align-items: center; gap: 8px;
+            background: rgba(26,27,30,0.06); border-radius: 50px;
+            padding: 8px 18px; font-size: 12px; font-weight: 600;
+            letter-spacing: 1.5px; text-transform: uppercase;
+            color: #1A1B1E; margin-bottom: 18px;
+        }
+        .trust-pill .material-symbols-outlined { font-size: 16px; color: #B4232A; }
+        .why-text h2 {
+            font-size: clamp(1.8rem, 3.2vw, 2.8rem); font-weight: 700;
+            margin-bottom: 18px;
+        }
+        .why-text p {
+            font-size: 16px; color: #5a5f6a; line-height: 1.8;
+            margin-bottom: 28px;
+        }
+
+        @media (max-width: 900px) {
+            .why-now-inner { grid-template-columns: 1fr; }
+            .why-cards-stack { order: 2; }
+        }
+
+        /* ===== 7. WHAT REDTHREAD IS NOT ===== */
+        .is-not { background: #F7F5F0; padding: 100px 0; }
+        .is-not-inner {
+            display: grid; grid-template-columns: 380px 1fr; gap: 60px;
+            align-items: flex-start;
+        }
+        .is-not-left { position: sticky; top: 100px; }
+        .is-not-left h2 {
+            font-size: clamp(1.6rem, 3vw, 2.4rem); font-weight: 700;
+            margin-bottom: 14px;
+        }
+        .is-not-left > p {
+            font-size: 15px; color: #5a5f6a; line-height: 1.7;
+            margin-bottom: 28px;
+        }
+        .support-box {
+            background: #1A1B1E; border-radius: 20px; padding: 32px;
+            color: #fff;
+        }
+        .support-box h4 { font-size: 20px; margin-bottom: 14px; font-weight: 700; }
+        .support-box p { font-size: 14px; color: rgba(255,255,255,0.7); margin-bottom: 20px; line-height: 1.6; }
+        .accordion-list { display: flex; flex-direction: column; gap: 16px; }
+        .accordion-item {
+            background: #fff; border-radius: 16px; overflow: hidden;
+            box-shadow: 0 4px 24px rgba(26,27,30,0.06);
+            transition: box-shadow 0.3s;
+        }
+        .accordion-item.active { box-shadow: 0 8px 32px rgba(26,27,30,0.1); }
+        .accordion-header {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 22px 28px; cursor: pointer; font-weight: 600;
+            font-size: 16px; color: #1A1B1E; transition: background 0.3s;
+            gap: 16px;
+        }
+        .accordion-header:hover { background: rgba(180,35,42,0.04); }
+        .accordion-header .material-symbols-outlined {
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            color: #B4232A; font-size: 22px; flex-shrink: 0;
+        }
+        .accordion-item.active .accordion-header .material-symbols-outlined {
+            transform: rotate(180deg);
+        }
+        .accordion-body {
+            max-height: 0; overflow: hidden;
+            transition: max-height 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .accordion-body-inner {
+            padding: 0 28px 24px; font-size: 15px; color: #5a5f6a;
+            line-height: 1.7;
+        }
+        .is-not-highlight {
+            margin-top: 28px; background: linear-gradient(135deg, #1A1B1E, #2d2e31);
+            border-radius: 20px; padding: 32px; color: #fff;
+        }
+        .is-not-highlight p {
+            font-size: 16px; line-height: 1.7; color: rgba(255,255,255,0.92);
+        }
+        .is-not-highlight strong { color: #B4232A; }
+
+        @media (max-width: 900px) {
+            .is-not-inner { grid-template-columns: 1fr; }
+            .is-not-left { position: static; }
+        }
+
+        /* ===== 8. BUSINESS OUTCOMES ===== */
+        .outcomes { background: #F7F5F0; padding: 100px 0; }
+        .outcomes-grid {
+            display: grid; grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+        .outcome-card {
+            background: #fff; border-radius: 16px; padding: 36px 28px;
+            position: relative; overflow: hidden;
+            box-shadow: 0 4px 24px rgba(26,27,30,0.06);
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .outcome-card::after {
+            content: ''; position: absolute; bottom: 0; left: 0; right: 0;
+            height: 4px; background: #B4232A;
+            transform: scaleX(0); transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .outcome-card:hover { transform: translateY(-6px); box-shadow: 0 16px 48px rgba(26,27,30,0.1); }
+        .outcome-card:hover::after { transform: scaleX(1); }
+        .outcome-icon {
+            width: 56px; height: 56px; border-radius: 14px;
+            background: linear-gradient(135deg, rgba(180,35,42,0.15), rgba(180,35,42,0.05));
+            display: flex; align-items: center; justify-content: center;
+            margin-bottom: 20px;
+        }
+        .outcome-icon .material-symbols-outlined { font-size: 28px; color: #B4232A; }
+        .outcome-card h4 { font-size: 18px; margin-bottom: 10px; font-weight: 700; }
+        .outcome-card p { font-size: 14px; color: #5a5f6a; line-height: 1.7; }
+
+        @media (max-width: 900px) { .outcomes-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 550px) { .outcomes-grid { grid-template-columns: 1fr; } }
+
+        /* ===== 9. BUILT FOR ENTERPRISE OPERATORS ===== */
+        .enterprise { background: #FDFBF7; padding: 100px 0; }
+        .enterprise .section-header h2 { display: inline-block; position: relative; }
+        .enterprise .section-header h2::after {
+            content: ''; position: absolute; bottom: -8px; left: 50%;
+            transform: translateX(-50%); width: 80px; height: 4px;
+            background: #B4232A; border-radius: 4px;
+        }
+        .enterprise-grid {
+            display: grid; grid-template-columns: repeat(2, 1fr);
+            gap: 28px;
+        }
+        .enterprise-card {
+            background: #fff; border-radius: 16px; overflow: hidden;
+            display: flex; box-shadow: 0 4px 24px rgba(26,27,30,0.06);
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+        }
+        .enterprise-card::after {
+            content: ''; position: absolute; bottom: 0; left: 0; right: 0;
+            height: 4px; background: #B4232A;
+            transform: scaleX(0); transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .enterprise-card:hover { transform: translateY(-6px); box-shadow: 0 16px 48px rgba(26,27,30,0.1); }
+        .enterprise-card:hover::after { transform: scaleX(1); }
+        .enterprise-card-img {
+            width: 200px; min-height: 220px; flex-shrink: 0;
+            object-fit: cover;
+        }
+        .enterprise-card-body { padding: 28px; display: flex; flex-direction: column; justify-content: center; }
+        .enterprise-badge {
+            display: inline-block; font-size: 11px; font-weight: 700;
+            letter-spacing: 1.5px; text-transform: uppercase;
+            background: rgba(180,35,42,0.12); color: #B4232A;
+            padding: 4px 12px; border-radius: 50px; margin-bottom: 12px;
+            width: fit-content;
+        }
+        .enterprise-card-body h4 { font-size: 18px; margin-bottom: 12px; font-weight: 700; }
+        .feature-list { list-style: none; margin-bottom: 18px; }
+        .feature-list li {
+            font-size: 13px; color: #5a5f6a; padding: 4px 0;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .feature-list li .material-symbols-outlined {
+            font-size: 16px; color: #B4232A;
+        }
+        .enterprise-card .btn-sm {
+            font-size: 13px; font-weight: 600; color: #1A1B1E;
+            display: inline-flex; align-items: center; gap: 6px;
+            transition: color 0.3s;
+        }
+        .enterprise-card .btn-sm:hover { color: #B4232A; }
+
+        @media (max-width: 768px) {
+            .enterprise-grid { grid-template-columns: 1fr; }
+            .enterprise-card { flex-direction: column; }
+            .enterprise-card-img { width: 100%; min-height: 180px; }
+        }
+
+        /* ===== 10. PHILOSOPHY ===== */
+        .philosophy {
+            background: linear-gradient(180deg, #1A1B1E 0%, #141516 100%);
+            padding: 100px 0; color: #fff; position: relative; overflow: hidden;
+        }
+        .philosophy::before {
+            content: ''; position: absolute; top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 600px; height: 600px;
+            background: radial-gradient(circle, rgba(180,35,42,0.06), transparent 70%);
+            pointer-events: none;
+        }
+        .philosophy-content {
+            text-align: center; max-width: 760px; margin: 0 auto;
+            position: relative; z-index: 2;
+        }
+        .philosophy-badge {
+            display: inline-flex; align-items: center; gap: 8px;
+            background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 50px; padding: 8px 20px;
+            font-size: 12px; font-weight: 600; letter-spacing: 2px;
+            text-transform: uppercase; color: #B4232A; margin-bottom: 24px;
+        }
+        .philosophy h2 {
+            font-size: clamp(1.8rem, 3.2vw, 2.8rem); font-weight: 700;
+            margin-bottom: 20px;
+        }
+        .philosophy-content > p {
+            font-size: 17px; color: rgba(255,255,255,0.75);
+            line-height: 1.8; margin-bottom: 40px;
+        }
+        .glass-card {
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.1);
+            backdrop-filter: blur(16px); border-radius: 24px;
+            padding: 40px; text-align: center;
+        }
+        .glass-card p {
+            font-size: 18px; font-weight: 500; line-height: 1.7;
+            color: rgba(255,255,255,0.9); margin-bottom: 24px;
+        }
+        .glass-card .gold { color: #B4232A; }
+
+        /* ===== 11. INTELLIGENCE DEBT ===== */
+        .intel-debt { background: #fff; padding: 100px 0; position: relative; overflow: hidden; }
+        .intel-debt::before {
+            content: ''; position: absolute; top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 700px; height: 700px;
+            background: radial-gradient(circle, rgba(26,27,30,0.02), transparent 70%);
+            pointer-events: none;
+        }
+        .intel-debt-content {
+            text-align: center; max-width: 800px; margin: 0 auto;
+            position: relative; z-index: 2;
+        }
+        .intel-debt-content h2 {
+            font-size: clamp(1.8rem, 3.2vw, 2.8rem); font-weight: 700;
+            margin-bottom: 16px;
+        }
+        .intel-debt-content > p {
+            font-size: 16px; color: #5a5f6a; line-height: 1.8;
+            margin-bottom: 56px;
+        }
+        .flow-diagram {
+            display: flex; flex-direction: column; gap: 48px; max-width: 780px;
+            margin: 0 auto; position: relative; z-index: 2;
+        }
+        .flow-track {
+            background: rgba(255,255,255,0.6);
+            backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            border-radius: 24px; padding: 40px 36px;
+            position: relative; overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .flow-track:hover { transform: translateY(-3px); }
+        .flow-track.flow-bad {
+            border: 1px solid rgba(220,38,38,0.15);
+            box-shadow: 0 8px 40px rgba(220,38,38,0.06), inset 0 1px 0 rgba(255,255,255,0.8);
+        }
+        .flow-track.flow-bad::before {
+            content: ''; position: absolute; top: -40px; right: -40px;
+            width: 160px; height: 160px;
+            background: radial-gradient(circle, rgba(220,38,38,0.06), transparent 70%);
+            pointer-events: none;
+        }
+        .flow-track.flow-good {
+            border: 1px solid rgba(34,197,94,0.2);
+            box-shadow: 0 8px 40px rgba(34,197,94,0.06), inset 0 1px 0 rgba(255,255,255,0.8);
+        }
+        .flow-track.flow-good::before {
+            content: ''; position: absolute; top: -40px; left: -40px;
+            width: 160px; height: 160px;
+            background: radial-gradient(circle, rgba(34,197,94,0.06), transparent 70%);
+            pointer-events: none;
+        }
+        .flow-label {
+            text-align: center; font-size: 11px; font-weight: 700;
+            text-transform: uppercase; letter-spacing: 2.5px;
+            margin-bottom: 28px; display: flex; align-items: center;
+            justify-content: center; gap: 10px;
+        }
+        .flow-label.bad { color: #dc2626; }
+        .flow-label.good { color: #16a34a; }
+        .flow-label .material-symbols-outlined { font-size: 18px; }
+        .flow-row {
+            display: flex; align-items: center; justify-content: center;
+            gap: 0;
+        }
+        .flow-node {
+            padding: 16px 28px; border-radius: 14px; font-weight: 600;
+            font-size: 14px; white-space: nowrap;
+            display: flex; align-items: center; gap: 10px;
+            backdrop-filter: blur(8px);
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .flow-node .material-symbols-outlined { font-size: 20px; }
+        .flow-node.node-start {
+            background: rgba(26,27,30,0.06); color: #1A1B1E;
+            border: 1.5px solid rgba(26,27,30,0.12);
+        }
+        .flow-node.node-danger {
+            background: rgba(220,38,38,0.06); color: #dc2626;
+            border: 1.5px solid rgba(220,38,38,0.2);
+            box-shadow: 0 0 20px rgba(220,38,38,0.06);
+        }
+        .flow-node.node-warning {
+            background: rgba(220,38,38,0.08); color: #b91c1c;
+            border: 1.5px solid rgba(220,38,38,0.25);
+            box-shadow: 0 0 24px rgba(220,38,38,0.08);
+        }
+        .flow-node.node-gold {
+            background: rgba(180,35,42,0.1); color: #1A1B1E;
+            border: 1.5px solid rgba(180,35,42,0.35);
+            box-shadow: 0 0 24px rgba(180,35,42,0.1);
+        }
+        .flow-node.node-success {
+            background: rgba(34,197,94,0.06); color: #16a34a;
+            border: 1.5px solid rgba(34,197,94,0.25);
+            box-shadow: 0 0 24px rgba(34,197,94,0.08);
+        }
+        .flow-connector {
+            display: flex; align-items: center; padding: 0 6px;
+            position: relative;
+        }
+        .flow-connector svg {
+            width: 56px; height: 20px;
+        }
+        .flow-connector.connector-bad svg line { stroke: rgba(220,38,38,0.3); stroke-width: 1.5; }
+        .flow-connector.connector-bad svg polygon { fill: rgba(220,38,38,0.4); }
+        .flow-connector.connector-good svg line { stroke: rgba(34,197,94,0.35); stroke-width: 1.5; }
+        .flow-connector.connector-good svg polygon { fill: rgba(34,197,94,0.45); }
+        .flow-connector.connector-gold svg line { stroke: rgba(180,35,42,0.4); stroke-width: 1.5; }
+        .flow-connector.connector-gold svg polygon { fill: rgba(180,35,42,0.5); }
+        .flow-vs-divider {
+            text-align: center; font-size: 12px; font-weight: 700;
+            color: #5a5f6a; letter-spacing: 3px; text-transform: uppercase;
+            display: flex; align-items: center; justify-content: center; gap: 16px;
+        }
+        .flow-vs-divider::before, .flow-vs-divider::after {
+            content: ''; flex: 1; max-width: 120px; height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(26,27,30,0.1), transparent);
+        }
+
+        @media (max-width: 600px) {
+            .flow-row { flex-direction: column; gap: 12px; }
+            .flow-connector { transform: rotate(90deg); padding: 4px 0; }
+            .flow-track { padding: 28px 20px; }
+        }
+
+        /* ===== 12. BUILT BY AN OPERATOR ===== */
+        .about { background: #F7F5F0; padding: 100px 0; }
+        .about-inner {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 60px;
+            align-items: center;
+        }
+        .about-img-wrap { position: relative; }
+        .about-img-wrap img {
+            border-radius: 20px; position: relative; z-index: 1;
+            width: 100%;
+        }
+        .about-img-wrap::before {
+            content: ''; position: absolute; top: -14px; left: -14px;
+            width: 100%; height: 100%; border: 2px dashed rgba(180,35,42,0.4);
+            border-radius: 24px; z-index: 0;
+        }
+        .about-dots {
+            position: absolute; bottom: -20px; right: -20px; z-index: 0;
+            display: grid; grid-template-columns: repeat(4, 8px); gap: 10px;
+        }
+        .about-dots i {
+            width: 6px; height: 6px; border-radius: 50%;
+            background: rgba(26,27,30,0.2);
+        }
+        .about-text h2 {
+            font-size: clamp(1.8rem, 3.2vw, 2.8rem); font-weight: 700;
+            margin-bottom: 18px;
+        }
+        .about-text p {
+            font-size: 16px; color: #5a5f6a; line-height: 1.8;
+            margin-bottom: 24px;
+        }
+        .about-accent {
+            width: 60px; height: 4px; background: #B4232A;
+            border-radius: 4px;
+        }
+
+        @media (max-width: 900px) {
+            .about-inner { grid-template-columns: 1fr; }
+            .about-img-wrap { max-width: 420px; margin: 0 auto; }
+        }
+
+        /* ===== 13. CONTACT / CTA FORM ===== */
+        .contact { background: #F7F5F0; padding: 40px 0 100px; }
+        .contact-card {
+            background: linear-gradient(135deg, #1A1B1E, #141516);
+            border-radius: 32px; padding: 80px 60px; position: relative;
+            overflow: hidden; max-width: 900px; margin: 0 auto;
+            text-align: center; color: #fff;
+        }
+        .contact-card::before {
+            content: ''; position: absolute; top: -80px; right: -80px;
+            width: 300px; height: 300px;
+            background: radial-gradient(circle, rgba(180,35,42,0.12), transparent 70%);
+            pointer-events: none;
+        }
+        .contact-card::after {
+            content: ''; position: absolute; bottom: -100px; left: -60px;
+            width: 280px; height: 280px;
+            background: radial-gradient(circle, rgba(180,35,42,0.08), transparent 70%);
+            pointer-events: none;
+        }
+        .contact-card h2 {
+            font-size: clamp(1.6rem, 3vw, 2.4rem); font-weight: 700;
+            margin-bottom: 14px; position: relative; z-index: 2;
+        }
+        .contact-card > p {
+            font-size: 16px; color: rgba(255,255,255,0.7);
+            margin-bottom: 36px; position: relative; z-index: 2;
+            line-height: 1.7; max-width: 550px; margin-inline: auto;
+        }
+        .contact-form {
+            display: flex; flex-direction: column; gap: 16px;
+            max-width: 440px; margin: 0 auto; position: relative; z-index: 2;
+        }
+        .contact-form input {
+            background: rgba(255,255,255,0.08); border: 1.5px solid rgba(255,255,255,0.12);
+            border-radius: 14px; padding: 16px 20px; color: #fff;
+            font-size: 15px; font-family: 'Inter', sans-serif;
+            transition: border-color 0.3s;
+        }
+        .contact-form input::placeholder { color: rgba(255,255,255,0.4); }
+        .contact-form input:focus { border-color: #B4232A; outline: none; }
+        .contact-form .btn-gold {
+            width: 100%; justify-content: center; border-radius: 14px;
+            padding: 16px; font-size: 16px;
+        }
+
+        @media (max-width: 600px) {
+            .contact-card { padding: 48px 24px; border-radius: 24px; }
+        }
+
+        /* ===== 14. FOOTER ===== */
+        .site-footer {
+            background: #1A1B1E; color: #fff; padding: 72px 0 0;
+            position: relative; overflow: hidden;
+        }
+        .site-footer::before {
+            content: ''; position: absolute; top: -100px; left: 50%;
+            transform: translateX(-50%);
+            width: 500px; height: 250px;
+            background: radial-gradient(circle, rgba(180,35,42,0.04), transparent 70%);
+            pointer-events: none;
+        }
+        .footer-grid {
+            display: grid; grid-template-columns: 1.4fr 1fr 1fr 1.3fr;
+            gap: 48px; padding-bottom: 56px;
+            position: relative; z-index: 2;
+        }
+        .footer-brand .footer-logo {
+            font-family: 'Outfit', sans-serif; font-weight: 800;
+            font-size: 22px; text-transform: uppercase; letter-spacing: 1.5px;
+            margin-bottom: 12px;
+            color: #B4232A;
+        }
+        .footer-brand .footer-logo span { color: #fff; }
+        .footer-brand .footer-tagline {
+            font-size: 14px; color: rgba(255,255,255,0.5);
+            line-height: 1.7; margin-bottom: 24px; max-width: 260px;
+        }
+        .footer-social {
+            display: flex; align-items: center; gap: 12px;
+        }
+        .footer-social a {
+            width: 40px; height: 40px; border-radius: 10px;
+            background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.08);
+            display: flex; align-items: center; justify-content: center;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .footer-social a:hover {
+            background: rgba(180,35,42,0.12); border-color: rgba(180,35,42,0.3);
+            transform: translateY(-2px);
+        }
+        .footer-social a svg { width: 18px; height: 18px; fill: rgba(255,255,255,0.6); transition: fill 0.3s; }
+        .footer-social a:hover svg { fill: #B4232A; }
+        .footer-col-title {
+            font-family: 'Outfit', sans-serif; font-weight: 700;
+            font-size: 15px; color: #fff; margin-bottom: 24px;
+            letter-spacing: 0.5px;
+        }
+        .footer-links { list-style: none; }
+        .footer-links li { margin-bottom: 14px; }
+        .footer-links a {
+            font-size: 14px; color: rgba(255,255,255,0.45);
+            transition: all 0.3s; display: inline-flex; align-items: center; gap: 6px;
+        }
+        .footer-links a::before {
+            content: ''; display: inline-block; width: 0; height: 1.5px;
+            background: #B4232A; transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .footer-links a:hover { color: rgba(255,255,255,0.9); }
+        .footer-links a:hover::before { width: 12px; }
+        .footer-cta-text {
+            font-size: 13px; color: rgba(255,255,255,0.45);
+            line-height: 1.7; margin-bottom: 20px;
+        }
+        .footer-subscribe {
+            display: flex; border-radius: 12px; overflow: hidden;
+            border: 1.5px solid rgba(255,255,255,0.1);
+            transition: border-color 0.3s;
+        }
+        .footer-subscribe:focus-within { border-color: rgba(180,35,42,0.4); }
+        .footer-subscribe input {
+            flex: 1; background: rgba(255,255,255,0.04); border: none;
+            padding: 13px 16px; color: #fff; font-size: 13px;
+            font-family: 'Inter', sans-serif; outline: none; min-width: 0;
+        }
+        .footer-subscribe input::placeholder { color: rgba(255,255,255,0.3); }
+        .footer-subscribe button {
+            background: #B4232A; color: #1A1B1E; border: none;
+            padding: 13px 18px; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .footer-subscribe button:hover { background: #c93038; }
+        .footer-subscribe button .material-symbols-outlined { font-size: 20px; }
+        .footer-bottom {
+            border-top: 1px solid rgba(255,255,255,0.08);
+            padding: 20px 0;
+            display: flex; align-items: center; justify-content: space-between;
+            font-size: 13px; color: rgba(255,255,255,0.35);
+            position: relative; z-index: 2;
+        }
+        .footer-legal { display: flex; align-items: center; gap: 24px; }
+        .footer-legal a {
+            color: rgba(255,255,255,0.35); transition: color 0.3s;
+        }
+        .footer-legal a:hover { color: rgba(255,255,255,0.7); }
+        .footer-legal-sep {
+            width: 1px; height: 14px; background: rgba(255,255,255,0.12);
+        }
+
+        @media (max-width: 900px) {
+            .footer-grid { grid-template-columns: 1fr 1fr; gap: 40px; }
+        }
+        @media (max-width: 550px) {
+            .footer-grid { grid-template-columns: 1fr; gap: 36px; }
+            .footer-bottom { flex-direction: column; gap: 12px; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ===== 1. HEADER & NAVIGATION ===== -->
+<header class="site-header">
+    <div class="container header-inner">
+        <a href="#" class="logo">Red<span>Thread</span></a>
+        <nav>
+            <ul class="nav-links">
+                <li><a href="#marcy">The Problem</a></li>
+                <li><a href="#why-now">Why Now?</a></li>
+                <li><a href="#outcomes">Outcomes</a></li>
+                <li><a href="#philosophy">Philosophy</a></li>
+                <li><a href="#about">About</a></li>
+            </ul>
+        </nav>
+        <div class="header-cta">
+            <a href="#contact" class="btn-gold">Protect Value</a>
+        </div>
+        <button class="hamburger" id="hamburger" aria-label="Toggle menu">
+            <span></span><span></span><span></span>
+        </button>
+    </div>
+</header>
+
+<!-- Mobile Menu -->
+<div class="mobile-menu" id="mobile-menu">
+    <a href="#marcy" class="mobile-link">The Problem</a>
+    <a href="#why-now" class="mobile-link">Why Now?</a>
+    <a href="#outcomes" class="mobile-link">Outcomes</a>
+    <a href="#philosophy" class="mobile-link">Philosophy</a>
+    <a href="#about" class="mobile-link">About</a>
+    <a href="#contact" class="btn-gold mobile-link">Protect Value</a>
+</div>
+
+<!-- ===== 2. HERO SECTION ===== -->
+<section class="hero">
+    <div class="container hero-inner">
+        <div class="hero-text reveal">
+            <h1>Enterprise value doesn't disappear overnight. It leaves <span class="gold">one employee at a time.</span></h1>
+            <p>Know what matters before your numbers show it.</p>
+            <div class="hero-btns">
+                <a href="#contact" class="btn-gold">Protect Your Value</a>
+                <a href="#marcy" class="btn-outline">Learn More</a>
+            </div>
+        </div>
+        <div class="hero-image-wrap reveal">
+            <div class="hero-geo"></div>
+            <img src="./images/hero-portrait.png" alt="RedThread Operational Intelligence" class="hero-portrait">
+            <div class="hero-float-card">
+                <span class="material-symbols-outlined">shield</span>
+                <span>Operational Intelligence Platform</span>
+            </div>
+            <div class="hero-dots">
+                <i></i><i></i><i></i><i></i><i></i>
+                <i></i><i></i><i></i><i></i><i></i>
+                <i></i><i></i><i></i><i></i><i></i>
+                <i></i><i></i><i></i><i></i><i></i>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== 3. THE MARCY PROBLEM ===== -->
+<section class="marcy" id="marcy">
+    <div class="container marcy-inner">
+        <div class="marcy-text reveal">
+            <div class="tagline">THE PROBLEM</div>
+            <h2>Every organization has one. A Marcy. A Lindsay. An Amanda.</h2>
+            <p>The people who quietly keep everything running. They understand the unwritten systems. They know why things work — and what breaks when they're not around.<br><br>Then one day… they're gone.<br><br>Organizations don't lose employees. They lose operational intelligence and tribal knowledge.</p>
+            <a href="#hidden-cost" class="btn-learn">
+                Learn More
+                <span class="material-symbols-outlined">arrow_circle_right</span>
+            </a>
+        </div>
+        <div class="marcy-img-wrap reveal">
+            <img src="./images/clinic-office.png" alt="The Marcy Problem — losing operational intelligence">
+        </div>
+    </div>
+</section>
+
+<!-- ===== 4. HIDDEN COST ===== -->
+<section class="hidden-cost" id="hidden-cost">
+    <div class="container">
+        <div class="section-header reveal">
+            <div class="tagline">THE CHALLENGE</div>
+            <h2>The Hidden Cost of Growth</h2>
+            <p>Most scale operations — purchasing, payroll — but not operational intelligence. Every location develops better ways to work, but it rarely becomes an enterprise asset.</p>
+        </div>
+        <div class="cost-grid">
+            <div class="cost-card reveal">
+                <div class="cost-icon"><span class="material-symbols-outlined">apartment</span></div>
+                <h4>Office A</h4>
+                <p>Developed a patient scheduling system that reduced no-shows by 30% — but nobody else knows about it.</p>
+            </div>
+            <div class="cost-card reveal">
+                <div class="cost-icon"><span class="material-symbols-outlined">business</span></div>
+                <h4>Office B</h4>
+                <p>Has an onboarding process that gets new hires productive in half the time — stored only in one manager's head.</p>
+            </div>
+            <div class="cost-card reveal">
+                <div class="cost-icon"><span class="material-symbols-outlined">domain</span></div>
+                <h4>Office C</h4>
+                <p>Found a billing workflow that increased collections by 15% — never shared outside the local team.</p>
+            </div>
+            <div class="cost-card reveal">
+                <div class="cost-icon"><span class="material-symbols-outlined">corporate_fare</span></div>
+                <h4>Office D</h4>
+                <p>Built deep community referral relationships that drive consistent new patients — locked in one person's network.</p>
+            </div>
+        </div>
+        <div class="connector-text reveal">Many locations. One enterprise brain.</div>
+    </div>
+</section>
+
+<!-- ===== 5. REDTHREAD KNOWLEDGE NETWORK ===== -->
+<section class="knowledge-network" id="knowledge-network">
+    <div class="container">
+        <div class="section-header reveal">
+            <div class="tagline">OUR PROCESS</div>
+            <h2>RedThread Knowledge Network</h2>
+            <p>How Enterprise Knowledge Compounds</p>
+        </div>
+        <div class="timeline">
+            <!-- Step 1 (Left) -->
+            <div class="timeline-step reveal">
+                <div class="timeline-content">
+                    <div class="timeline-icon-wrap">
+                        <span class="material-symbols-outlined">people</span>
+                    </div>
+                    <h4>Best People</h4>
+                    <p>Identify and connect with your top operational performers across all locations.</p>
+                </div>
+                <div class="timeline-number-wrap"><div class="timeline-number">1</div></div>
+                <div class="timeline-spacer"></div>
+            </div>
+            <!-- Step 2 (Right) -->
+            <div class="timeline-step reveal">
+                <div class="timeline-spacer"></div>
+                <div class="timeline-number-wrap"><div class="timeline-number">2</div></div>
+                <div class="timeline-content">
+                    <div class="timeline-icon-wrap">
+                        <span class="material-symbols-outlined">psychology</span>
+                    </div>
+                    <h4>Capture Operational Intelligence</h4>
+                    <p>Extract the judgment, experience, and decision-making that drives results.</p>
+                </div>
+            </div>
+            <!-- Step 3 (Left) -->
+            <div class="timeline-step reveal">
+                <div class="timeline-content">
+                    <div class="timeline-icon-wrap">
+                        <span class="material-symbols-outlined">hub</span>
+                    </div>
+                    <h4>Standardize Across Locations</h4>
+                    <p>Transform individual expertise into enterprise-wide operational standards.</p>
+                </div>
+                <div class="timeline-number-wrap"><div class="timeline-number">3</div></div>
+                <div class="timeline-spacer"></div>
+            </div>
+            <!-- Step 4 (Right) -->
+            <div class="timeline-step reveal">
+                <div class="timeline-spacer"></div>
+                <div class="timeline-number-wrap"><div class="timeline-number">4</div></div>
+                <div class="timeline-content">
+                    <div class="timeline-icon-wrap">
+                        <span class="material-symbols-outlined">trending_up</span>
+                    </div>
+                    <h4>Improve Enterprise Performance</h4>
+                    <p>Compound knowledge to drive measurable improvements at scale.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== 6. WHY NOW ===== -->
+<section class="why-now" id="why-now">
+    <div class="container why-now-inner">
+        <div class="why-cards-stack reveal">
+            <div class="why-card">
+                <div class="why-card-num">01</div>
+                <div>
+                    <h4>Acquisition Era</h4>
+                    <p>Buy practices, inherit talent, hope they stay.</p>
+                </div>
+            </div>
+            <div class="why-card">
+                <div class="why-card-num">02</div>
+                <div>
+                    <h4>Integration Era</h4>
+                    <p>Standardize systems, centralize operations, manage complexity.</p>
+                </div>
+            </div>
+            <div class="why-card">
+                <div class="why-card-num">03</div>
+                <div>
+                    <h4>Operational Intelligence Era</h4>
+                    <p>Preserve and compound the knowledge that creates enterprise value.</p>
+                </div>
+            </div>
+        </div>
+        <div class="why-text reveal">
+            <div class="trust-pill">
+                <span class="material-symbols-outlined">shield</span>
+                STRATEGIC INSIGHT
+            </div>
+            <h2>Why <span class="gold">Now?</span></h2>
+            <p>Margins are tightening. Acquisitions are expensive. The organizations that preserve knowledge — not just people — will outperform those simply buying practices.</p>
+            <a href="#outcomes" class="btn-navy">
+                See Outcomes
+                <span class="material-symbols-outlined">arrow_forward</span>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- ===== 7. WHAT REDTHREAD IS NOT ===== -->
+<section class="is-not" id="is-not">
+    <div class="container is-not-inner">
+        <div class="is-not-left reveal">
+            <div class="tagline">CLARITY</div>
+            <h2>What RedThread <span class="gold">Is Not</span></h2>
+            <p>Understanding what we are starts with understanding what we aren't. RedThread doesn't replace your existing systems — it captures what they can't.</p>
+            <div class="support-box">
+                <h4>Ready to Learn More?</h4>
+                <p>Discover how RedThread preserves the operational intelligence your organization can't afford to lose.</p>
+                <a href="#contact" class="btn-gold" style="width:100%;justify-content:center;">Let's Talk</a>
+            </div>
+        </div>
+        <div class="is-not-right reveal">
+            <div class="accordion-list">
+                <div class="accordion-item">
+                    <div class="accordion-header">
+                        Not another LMS
+                        <span class="material-symbols-outlined">expand_more</span>
+                    </div>
+                    <div class="accordion-body">
+                        <div class="accordion-body-inner">We don't deliver courses or training modules. RedThread captures the real-world operational intelligence that no course can teach.</div>
+                    </div>
+                </div>
+                <div class="accordion-item">
+                    <div class="accordion-header">
+                        Not another SOP library
+                        <span class="material-symbols-outlined">expand_more</span>
+                    </div>
+                    <div class="accordion-body">
+                        <div class="accordion-body-inner">SOPs document what should happen. RedThread captures what actually happens — the judgment calls, workarounds, and expertise that drive results.</div>
+                    </div>
+                </div>
+                <div class="accordion-item">
+                    <div class="accordion-header">
+                        Not another HR platform
+                        <span class="material-symbols-outlined">expand_more</span>
+                    </div>
+                    <div class="accordion-body">
+                        <div class="accordion-body-inner">We don't manage people. We preserve the operational knowledge they carry so your organization never loses it.</div>
+                    </div>
+                </div>
+                <div class="accordion-item">
+                    <div class="accordion-header">
+                        Not another compliance system
+                        <span class="material-symbols-outlined">expand_more</span>
+                    </div>
+                    <div class="accordion-body">
+                        <div class="accordion-body-inner">Compliance tells you the minimum standard. RedThread captures the expertise that creates maximum performance.</div>
+                    </div>
+                </div>
+            </div>
+            <div class="is-not-highlight">
+                <p><strong>RedThread is an Operational Intelligence Platform.</strong> It captures, preserves, and compounds the expertise that creates enterprise value.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== 8. BUSINESS OUTCOMES ===== -->
+<section class="outcomes" id="outcomes">
+    <div class="container">
+        <div class="section-header reveal">
+            <div class="tagline">OUTCOMES</div>
+            <h2>Measurable Business Outcomes</h2>
+        </div>
+        <div class="outcomes-grid">
+            <div class="outcome-card reveal">
+                <div class="outcome-icon"><span class="material-symbols-outlined">shield</span></div>
+                <h4>Preserve Organizational Expertise</h4>
+                <p>Capture and retain the critical knowledge that drives your operations — before key employees move on and it's lost forever.</p>
+            </div>
+            <div class="outcome-card reveal">
+                <div class="outcome-icon"><span class="material-symbols-outlined">rocket_launch</span></div>
+                <h4>Accelerate Onboarding</h4>
+                <p>Reduce ramp-up time for new hires by giving them instant access to the real-world expertise of your best performers.</p>
+            </div>
+            <div class="outcome-card reveal">
+                <div class="outcome-icon"><span class="material-symbols-outlined">show_chart</span></div>
+                <h4>Reduce Performance Loss</h4>
+                <p>Maintain operational performance during transitions by preserving the judgment and decision-making that keeps things running.</p>
+            </div>
+            <div class="outcome-card reveal">
+                <div class="outcome-icon"><span class="material-symbols-outlined">handshake</span></div>
+                <h4>Improve Acquisition Integration</h4>
+                <p>Capture the knowledge that makes acquired practices valuable — before integration disrupts the teams that carry it.</p>
+            </div>
+            <div class="outcome-card reveal">
+                <div class="outcome-icon"><span class="material-symbols-outlined">balance</span></div>
+                <h4>Create Operational Consistency</h4>
+                <p>Standardize best practices across every location by turning individual expertise into enterprise-wide operational playbooks.</p>
+            </div>
+            <div class="outcome-card reveal">
+                <div class="outcome-icon"><span class="material-symbols-outlined">verified</span></div>
+                <h4>Protect Enterprise Value</h4>
+                <p>Safeguard long-term enterprise value by building an organizational knowledge asset that compounds over time.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== 9. BUILT FOR ENTERPRISE OPERATORS ===== -->
+<section class="enterprise" id="enterprise">
+    <div class="container">
+        <div class="section-header reveal">
+            <h2>Built for Enterprise Operators</h2>
+            <p style="margin-top:16px;">RedThread is designed for organizations where operational knowledge is a strategic asset.</p>
+        </div>
+        <div class="enterprise-grid">
+            <div class="enterprise-card reveal">
+                <img src="./images/pe-healthcare.png" alt="Private Equity Healthcare" class="enterprise-card-img">
+                <div class="enterprise-card-body">
+                    <span class="enterprise-badge">PE-BACKED</span>
+                    <h4>Private Equity Healthcare Platforms</h4>
+                    <ul class="feature-list">
+                        <li><span class="material-symbols-outlined">check_circle</span> Preserve acquisition value</li>
+                        <li><span class="material-symbols-outlined">check_circle</span> Protect operational talent</li>
+                        <li><span class="material-symbols-outlined">check_circle</span> Scale best practices</li>
+                    </ul>
+                    <a href="#contact" class="btn-sm">Learn More <span class="material-symbols-outlined" style="font-size:16px;">arrow_forward</span></a>
+                </div>
+            </div>
+            <div class="enterprise-card reveal">
+                <img src="./images/dental-org.png" alt="Dental Support Organizations" class="enterprise-card-img">
+                <div class="enterprise-card-body">
+                    <span class="enterprise-badge">DSO</span>
+                    <h4>Dental Support Organizations</h4>
+                    <ul class="feature-list">
+                        <li><span class="material-symbols-outlined">check_circle</span> Standardize clinical workflows</li>
+                        <li><span class="material-symbols-outlined">check_circle</span> Reduce onboarding time</li>
+                        <li><span class="material-symbols-outlined">check_circle</span> Retain tribal knowledge</li>
+                    </ul>
+                    <a href="#contact" class="btn-sm">Learn More <span class="material-symbols-outlined" style="font-size:16px;">arrow_forward</span></a>
+                </div>
+            </div>
+            <div class="enterprise-card reveal">
+                <img src="./images/multisite-healthcare.png" alt="Multi-site Healthcare" class="enterprise-card-img">
+                <div class="enterprise-card-body">
+                    <span class="enterprise-badge">MULTI-SITE</span>
+                    <h4>Multi-site Healthcare Organizations</h4>
+                    <ul class="feature-list">
+                        <li><span class="material-symbols-outlined">check_circle</span> Compound location insights</li>
+                        <li><span class="material-symbols-outlined">check_circle</span> Cross-pollinate best practices</li>
+                        <li><span class="material-symbols-outlined">check_circle</span> Build enterprise playbooks</li>
+                    </ul>
+                    <a href="#contact" class="btn-sm">Learn More <span class="material-symbols-outlined" style="font-size:16px;">arrow_forward</span></a>
+                </div>
+            </div>
+            <div class="enterprise-card reveal">
+                <img src="./images/enterprise-operators.png" alt="Enterprise Operators" class="enterprise-card-img">
+                <div class="enterprise-card-body">
+                    <span class="enterprise-badge">ENTERPRISE</span>
+                    <h4>Enterprise Operating Teams</h4>
+                    <ul class="feature-list">
+                        <li><span class="material-symbols-outlined">check_circle</span> Capture operator expertise</li>
+                        <li><span class="material-symbols-outlined">check_circle</span> Reduce key-person risk</li>
+                        <li><span class="material-symbols-outlined">check_circle</span> Drive consistency at scale</li>
+                    </ul>
+                    <a href="#contact" class="btn-sm">Learn More <span class="material-symbols-outlined" style="font-size:16px;">arrow_forward</span></a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== 10. PHILOSOPHY ===== -->
+<section class="philosophy" id="philosophy">
+    <div class="container">
+        <div class="philosophy-content reveal">
+            <div class="philosophy-badge">OUR PHILOSOPHY</div>
+            <h2>Our Philosophy</h2>
+            <p>Organizations don't lose value because employees leave. They lose value because judgment, experience, and relationships leave. RedThread preserves what you cannot afford to rebuild.</p>
+            <div class="glass-card">
+                <p>"The organizations that <span class="gold">compound knowledge</span> will always outperform those that merely <span class="gold">accumulate locations.</span>"</p>
+                <a href="#contact" class="btn-gold">Start Preserving Value</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== 11. INTELLIGENCE DEBT ===== -->
+<section class="intel-debt" id="intel-debt">
+    <div class="container">
+        <div class="intel-debt-content reveal">
+            <div class="tagline">THE INSIGHT</div>
+            <h2>Every Acquisition Creates Intelligence Debt</h2>
+            <p>Without a system to preserve it, local knowledge disappears. RedThread transforms local knowledge into enterprise capability.</p>
+        </div>
+        <div class="flow-diagram reveal">
+            <!-- WITHOUT REDTHREAD -->
+            <div class="flow-track flow-bad">
+                <div class="flow-label bad">
+                    <span class="material-symbols-outlined">warning</span>
+                    Without RedThread
+                </div>
+                <div class="flow-row">
+                    <div class="flow-node node-start">
+                        <span class="material-symbols-outlined">domain_add</span>
+                        Acquisition
+                    </div>
+                    <div class="flow-connector connector-bad">
+                        <svg viewBox="0 0 56 20"><line x1="0" y1="10" x2="44" y2="10"/><polygon points="44,5 56,10 44,15"/></svg>
+                    </div>
+                    <div class="flow-node node-danger">
+                        <span class="material-symbols-outlined">person_off</span>
+                        Local Knowledge Lost
+                    </div>
+                    <div class="flow-connector connector-bad">
+                        <svg viewBox="0 0 56 20"><line x1="0" y1="10" x2="44" y2="10"/><polygon points="44,5 56,10 44,15"/></svg>
+                    </div>
+                    <div class="flow-node node-warning">
+                        <span class="material-symbols-outlined">trending_down</span>
+                        Intelligence Debt
+                    </div>
+                </div>
+            </div>
+
+            <div class="flow-vs-divider">VS</div>
+
+            <!-- WITH REDTHREAD -->
+            <div class="flow-track flow-good">
+                <div class="flow-label good">
+                    <span class="material-symbols-outlined">verified</span>
+                    With RedThread
+                </div>
+                <div class="flow-row">
+                    <div class="flow-node node-start">
+                        <span class="material-symbols-outlined">domain_add</span>
+                        Acquisition
+                    </div>
+                    <div class="flow-connector connector-gold">
+                        <svg viewBox="0 0 56 20"><line x1="0" y1="10" x2="44" y2="10"/><polygon points="44,5 56,10 44,15"/></svg>
+                    </div>
+                    <div class="flow-node node-gold">
+                        <span class="material-symbols-outlined">shield</span>
+                        RedThread
+                    </div>
+                    <div class="flow-connector connector-good">
+                        <svg viewBox="0 0 56 20"><line x1="0" y1="10" x2="44" y2="10"/><polygon points="44,5 56,10 44,15"/></svg>
+                    </div>
+                    <div class="flow-node node-success">
+                        <span class="material-symbols-outlined">rocket_launch</span>
+                        Enterprise Capability
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== 12. BUILT BY AN OPERATOR ===== -->
+<section class="about" id="about">
+    <div class="container about-inner">
+        <div class="about-img-wrap reveal">
+            <img src="./images/operator-portrait.png" alt="RedThread Founder — Operator">
+            <div class="about-dots">
+                <i></i><i></i><i></i><i></i>
+                <i></i><i></i><i></i><i></i>
+                <i></i><i></i><i></i><i></i>
+                <i></i><i></i><i></i><i></i>
+            </div>
+        </div>
+        <div class="about-text reveal">
+            <div class="tagline">ABOUT</div>
+            <h2>Built by an Operator.</h2>
+            <p>Founded by a clinician, practice owner, and operator with decades of PE experience. Designed specifically for enterprise healthcare operators focused on long-term value creation.</p>
+            <p>We've lived the challenge of watching critical operational knowledge walk out the door. RedThread exists because we believe no organization should have to rebuild what it's already built.</p>
+            <div class="about-accent"></div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== 13. CONTACT / CTA FORM ===== -->
+<section class="contact" id="contact">
+    <div class="container">
+        <div class="contact-card reveal">
+            <h2>Protect Enterprise Value Before It Walks Out the Door.</h2>
+            <p>If preserving operational intelligence is a strategic priority, let's have a conversation.</p>
+            <form class="contact-form" onsubmit="handleSubmit(event)">
+                <input type="text" name="name" placeholder="Your Name" required>
+                <input type="email" name="email" placeholder="Your Email" required>
+                <button type="submit" class="btn-gold">Submit</button>
+            </form>
+        </div>
+    </div>
+</section>
+
+<!-- ===== 14. FOOTER ===== -->
+<footer class="site-footer">
+    <div class="container">
+        <div class="footer-grid">
+            <!-- Column 1: Brand -->
+            <div class="footer-brand">
+                <div class="footer-logo">Red<span>Thread</span></div>
+                <p class="footer-tagline">Infrastructure for preserving enterprise value.</p>
+                <div class="footer-social">
+                    <a href="#" aria-label="LinkedIn" target="_blank" rel="noopener">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Column 2: Platform -->
+            <div class="footer-col">
+                <h4 class="footer-col-title">Platform</h4>
+                <ul class="footer-links">
+                    <li><a href="#marcy">The Marcy Problem</a></li>
+                    <li><a href="#knowledge-network">Knowledge Network</a></li>
+                    <li><a href="#outcomes">Business Outcomes</a></li>
+                    <li><a href="#why-now">Why Now?</a></li>
+                </ul>
+            </div>
+
+            <!-- Column 3: Company -->
+            <div class="footer-col">
+                <h4 class="footer-col-title">Company</h4>
+                <ul class="footer-links">
+                    <li><a href="#about">About the Founder</a></li>
+                    <li><a href="#philosophy">Strategic Advisory</a></li>
+                    <li><a href="#contact">Contact</a></li>
+                </ul>
+            </div>
+
+            <!-- Column 4: Subscribe CTA -->
+            <div class="footer-col">
+                <h4 class="footer-col-title">Operational Insights</h4>
+                <p class="footer-cta-text">Get strategies on preserving enterprise value.</p>
+                <div class="footer-subscribe">
+                    <input type="email" placeholder="Enter your email" aria-label="Email for insights">
+                    <button type="button" aria-label="Subscribe">
+                        <span class="material-symbols-outlined">arrow_forward</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <div class="container" style="display:flex;align-items:center;justify-content:space-between;">
+            <span>&copy; 2024 RedThread. All rights reserved.</span>
+            <div class="footer-legal">
+                <a href="#">Privacy Policy</a>
+                <div class="footer-legal-sep"></div>
+                <a href="#">Terms of Service</a>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<script>
+/* ===== FAQ ACCORDION ===== */
+document.querySelectorAll('.accordion-header').forEach(header => {
+    header.addEventListener('click', () => {
+        const item = header.parentElement;
+        const body = item.querySelector('.accordion-body');
+        const isActive = item.classList.contains('active');
+
+        // Close all
+        document.querySelectorAll('.accordion-item').forEach(ai => {
+            ai.classList.remove('active');
+            ai.querySelector('.accordion-body').style.maxHeight = null;
+        });
+
+        // Open clicked (if it wasn't already open)
+        if (!isActive) {
+            item.classList.add('active');
+            body.style.maxHeight = body.scrollHeight + 'px';
+        }
+    });
+});
+
+/* ===== SMOOTH SCROLL ===== */
+document.querySelectorAll('a[href^="#"]').forEach(link => {
+    link.addEventListener('click', e => {
+        const target = document.querySelector(link.getAttribute('href'));
+        if (target) {
+            e.preventDefault();
+            target.scrollIntoView({ behavior: 'smooth' });
+            // Close mobile menu if open
+            document.getElementById('mobile-menu').classList.remove('open');
+        }
+    });
+});
+
+/* ===== HAMBURGER MENU ===== */
+const hamburger = document.getElementById('hamburger');
+const mobileMenu = document.getElementById('mobile-menu');
+
+hamburger.addEventListener('click', () => {
+    mobileMenu.classList.toggle('open');
+    const spans = hamburger.querySelectorAll('span');
+    if (mobileMenu.classList.contains('open')) {
+        spans[0].style.transform = 'rotate(45deg) translate(5px, 5px)';
+        spans[1].style.opacity = '0';
+        spans[2].style.transform = 'rotate(-45deg) translate(5px, -5px)';
+    } else {
+        spans[0].style.transform = 'none';
+        spans[1].style.opacity = '1';
+        spans[2].style.transform = 'none';
+    }
+});
+
+/* ===== SCROLL REVEAL ===== */
+const revealElements = document.querySelectorAll('.reveal');
+const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            revealObserver.unobserve(entry.target);
+        }
+    });
+}, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+revealElements.forEach(el => revealObserver.observe(el));
+
+/* ===== FORM HANDLER ===== */
+function handleSubmit(e) {
+    e.preventDefault();
+    const form = e.target;
+    const name = form.querySelector('[name="name"]').value;
+    const btn = form.querySelector('button');
+    btn.textContent = 'Thank you, ' + name + '!';
+    btn.disabled = true;
+    btn.style.opacity = '0.7';
+    setTimeout(() => {
+        btn.textContent = 'Submit';
+        btn.disabled = false;
+        btn.style.opacity = '1';
+        form.reset();
+    }, 3000);
+}
+</script>
+
+</body>
+</html>
